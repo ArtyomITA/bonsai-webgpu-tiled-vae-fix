@@ -53,13 +53,17 @@ Then serve the patched Space directory with any static server that supports **Ra
 
 The proper fix belongs in the runtime itself (tile in GPU memory, or chunk the conv2d workspace when `!f16`). Happy to see this superseded by an official implementation — that's the point of publishing it.
 
-## Benchmarks (GTX 1080 8GB, driver 566+, Windows 11)
+## Benchmarks
 
-| Resolution | Stock runtime | With this patch |
-|---|---|---|
-| 256×256 | ✅ ~15 s | ✅ unchanged (patch inactive ≤320px) |
-| 512×512 | ❌ device lost at VAE | ✅ ~35 s, seamless |
-| 768×768 | ❌ | untested, should work (9+ tiles) |
+Test rig: **NVIDIA GTX 1080 8 GB** (Pascal, compute 6.1, no `shader-f16` → full-f32 path), driver 582.28, Windows 11, Chromium via Playwright with `--enable-unsafe-webgpu`, Bonsai-Image **1-bit** variant, 4 steps, weights served from a local mirror (no network in the timings). Wall-clock measured by an automated harness from GENERATE click to gallery image; the 768 run is also confirmed by the Space's own gen-time readout (96.4 s).
+
+| Resolution | Stock runtime | With this patch | VAE tiles |
+|---|---|---|---|
+| 256×256 | ✅ ~15 s | ✅ ~15 s (patch inactive ≤320px, path untouched) | 1 (no tiling) |
+| 512×512 | ❌ device lost at VAE | ✅ **~35 s**, seamless | 4 |
+| 768×768 | ❌ | ✅ **~100 s** (96.4 s per the Space UI), seamless | 9 |
+
+All outputs visually inspected at full size: no visible seams or tile artifacts (feathered 64 px overlap).
 
 ## Credits
 
