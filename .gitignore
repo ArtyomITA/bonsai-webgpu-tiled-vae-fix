@@ -1,0 +1,10 @@
+# model weights and mirrors — never commit
+hf/
+*.safetensors
+*.gguf
+# patched bundles (generated)
+*patched*.js
+!patch-bundle.js
+!tiled-vae-patch.js
+node_modules/
+server.log
