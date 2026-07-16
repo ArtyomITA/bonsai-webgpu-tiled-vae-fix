@@ -2,6 +2,10 @@
 
 **TL;DR**: [Bonsai-Image 4B](https://huggingface.co/collections/prism-ml/bonsai-image) by [PrismML](https://github.com/PrismML-Eng) is a fantastic 1-bit/ternary diffusion model that runs entirely in the browser via WebGPU. But on GPUs **without `shader-f16`** (NVIDIA Pascal — GTX 10xx — and older, plus various iGPUs), any generation **above 256×256 crashes at the VAE decode stage**. This repo contains a small, surgical patch that fixes it with **tiled VAE decoding**, tested working at 512×512 on a GTX 1080.
 
+![512x512 generated on a GTX 1080 with the tiled VAE patch — no seams](assets/result-512-gtx1080.png)
+
+*512×512, Bonsai-Image 1-bit, GTX 1080 (f32 path), ~35 s total — 4 overlapping VAE tiles, feather-blended, no visible seams.*
+
 > Unofficial community fix. All credit for the model, the runtime and the kernels goes to the PrismML team ([prism-ml on HF](https://huggingface.co/prism-ml), [PrismML-Eng on GitHub](https://github.com/PrismML-Eng)). Runtime and models are Apache-2.0; this patch is Apache-2.0 too.
 
 ## The bug
